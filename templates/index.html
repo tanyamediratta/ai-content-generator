@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>AI Content Generator</h1>
+        <p>Your creative writing assistant powered by a Large Language Model.</p>
+        <div class="input-container">
+            <select id="content-type">
+                <option value="generic">Generate Ideas</option>
+                <option value="summary">Summarize</option>
+                <option value="headline">Write a Headline</option>
+            </select>
+            <textarea id="prompt-input" placeholder="Type your prompt here..."></textarea>
+            <button id="generate-button">Generate</button>
+        </div>
+        <div id="output-container">
+            <h2>Generated Content</h2>
+            <div id="output-text"></div>
+        </div>
+    </div>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $("#generate-button").click(function() {
+            const prompt = $("#prompt-input").val();
+            if (prompt.trim() === "") {
+                alert("Please enter a prompt.");
+                return;
+            }
+            
+            // Define the contentType variable before the ajax call
+            const contentType = $("#content-type").val();
+
+            $("#output-text").html("<p>Generating...</p>");
+
+            $.ajax({
+                url: "/generate",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ "prompt": prompt, "content_type": contentType }),
+                success: function(response) {
+                    $("#output-text").text(response.generated_text);
+                },
+                error: function(xhr, status, error) {
+                    $("#output-text").html("<p class='error'>Error: Could not generate content. Please try again.</p>");
+                    console.error("Error:", error);
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>
